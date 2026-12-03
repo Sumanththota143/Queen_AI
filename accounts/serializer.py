@@ -92,3 +92,39 @@ class ProfileSerializer(serializers.ModelSerializer):
         model = User
         fields = ["id", "username", "email"]
         read_only_fields = ["id", "email"]
+
+
+from django.contrib.auth.password_validation import validate_password
+from rest_framework import serializers
+
+
+# to change pass
+class ChangePasswordSerializer(serializers.Serializer):
+
+    old_password = serializers.CharField()
+    new_password = serializers.CharField()
+    confirm_new_password = serializers.CharField()
+
+    def validate(self, attrs):
+        user = self.context["request"].user
+
+        if not user.check_password(attrs["old_password"]):
+            raise serializers.ValidationError({
+                "old_password": "Current password is incorrect."
+            })
+
+        if attrs["new_password"] != attrs["confirm_new_password"]:
+            raise serializers.ValidationError({
+                "confirm_new_password": "Passwords do not match."
+            })
+
+        validate_password(attrs["new_password"], user)
+
+        return attrs
+
+    def save(self):
+        user = self.context["request"].user
+        user.set_password(self.validated_data["new_password"])
+        user.save()
+
+        return user
