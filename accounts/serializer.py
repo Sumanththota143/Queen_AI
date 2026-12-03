@@ -31,3 +31,51 @@ class UserRegistrationSerializer(serializers.ModelSerializer):
     # after validation it creates var for all values from dict type and returnes
     def create(self, validated_data):
         return User.objects.create_user(**validated_data)
+
+
+
+# login seriazer class
+
+# take data from web and send python obj to django
+from rest_framework import serializers
+from django.contrib.auth import authenticate
+from django.contrib.auth import get_user_model
+
+# take the current user data iir obj
+User = get_user_model()
+
+
+class LoginSerializer(serializers.Serializer):
+
+    # field for mail, pass
+    email = serializers.EmailField()
+    password = serializers.CharField(
+        write_only=True
+    )
+
+    # function to cross check
+    def validate(self, data):
+
+        email = data.get("email")
+        password = data.get("password")
+
+        user = authenticate(
+            request=self.context.get("request"),
+            username=email,
+            password=password
+        )
+
+        if not user:
+            raise serializers.ValidationError(
+                "Invalid email or password."
+            )
+
+        if not user.is_active:
+            raise serializers.ValidationError(
+                "This account is inactive."
+            )
+
+        data["user"] = user
+
+        #on success adds object parameter to mail and pass
+        return data
