@@ -26,7 +26,7 @@ from .serializer import LoginSerializer
 
 class LoginAPIView(APIView):
 
-    permission_classes = []
+    permission_classes = [AllowAny]
 
     def post(self, request):
 
