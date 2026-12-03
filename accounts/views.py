@@ -96,3 +96,49 @@ class ChangePasswordAPIView(APIView):
             {"message": "Password changed successfully."},
             status=status.HTTP_200_OK
         )
+
+
+
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework import status
+from rest_framework.permissions import IsAuthenticated
+from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework.serializers import Serializer, CharField
+
+class LogoutSerializer(Serializer):
+    refresh = CharField()
+
+
+class LogoutView(APIView):
+
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+
+        serializer = LogoutSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        try:
+            token = RefreshToken(
+                serializer.validated_data['refresh']
+            )
+
+            if str(token['user_id']) != str(request.user.id):
+                return Response(
+                    {"error": "You cannot logout another user's session"},
+                    status=status.HTTP_403_FORBIDDEN
+                )
+
+            token.blacklist()
+
+            return Response(
+                {"message": "Logout successful"},
+                status=status.HTTP_200_OK
+            )
+
+        except Exception:
+            return Response(
+                {"error": "Invalid or already blacklisted token"},
+                status=status.HTTP_400_BAD_REQUEST
+            )

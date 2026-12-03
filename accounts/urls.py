@@ -1,7 +1,7 @@
 # creating urls which connect web endpoint to this code 
 
 from django.urls import path
-from .views import UserRegistrationView, LoginAPIView, ProfileAPIView, ChangePasswordAPIView
+from .views import UserRegistrationView, LoginAPIView, ProfileAPIView, ChangePasswordAPIView, LogoutView
 from rest_framework_simplejwt.views import TokenRefreshView
 
 urlpatterns = [
@@ -22,7 +22,9 @@ urlpatterns = [
     "change-password/",
     ChangePasswordAPIView.as_view(),
     name="change_password"
-),
+    ),
+
+    path('logout/', LogoutView.as_view(), name='logout'),
 ]
 
 
