@@ -79,3 +79,16 @@ class LoginSerializer(serializers.Serializer):
 
         #on success adds object parameter to mail and pass
         return data
+
+
+# to show profile
+from rest_framework import serializers
+from .models import User
+
+
+class ProfileSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = User
+        fields = ["id", "username", "email"]
+        read_only_fields = ["id", "email"]

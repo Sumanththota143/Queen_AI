@@ -1,7 +1,7 @@
 # creating urls which connect web endpoint to this code 
 
 from django.urls import path
-from .views import UserRegistrationView, LoginAPIView
+from .views import UserRegistrationView, LoginAPIView, ProfileAPIView
 from rest_framework_simplejwt.views import TokenRefreshView
 
 urlpatterns = [
@@ -15,6 +15,8 @@ urlpatterns = [
     path("login/", LoginAPIView.as_view(), name="login"),
 # code to refresh the access token
     path("token/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
+
+    path("profile/", ProfileAPIView.as_view(), name="profile"),
 ]
 
 
