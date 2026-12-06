@@ -1,8 +1,17 @@
-# registering the 2 models in admin(convo and msg)-(to django)
+
 from django.contrib import admin
 from .models import Conversation, Message
 
 
-admin.site.register(Conversation)
-admin.site.register(Message)
+@admin.register(Conversation)
+class ConversationAdmin(admin.ModelAdmin):
+    list_display = ('id', 'user', 'title', 'created_at', 'updated_at')
+    search_fields = ('title', 'user__username')
+    list_filter = ('created_at',)
 
+
+@admin.register(Message)
+class MessageAdmin(admin.ModelAdmin):
+    list_display = ('id', 'conversation', 'role', 'created_at')
+    search_fields = ('content',)
+    list_filter = ('role', 'created_at')
